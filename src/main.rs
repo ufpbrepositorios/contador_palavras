@@ -37,6 +37,7 @@ struct Opcoes {
     arquivo: Option<PathBuf>,
     verbose: bool,
     ajuda: bool,
+    versao: bool,
 }
 
 fn stop_words() -> HashSet<&'static str> {
@@ -86,6 +87,10 @@ fn imprimir_stop_words(bloqueadas: &HashSet<&str>) {
     if palavras.len() % COLUNAS_STOP_WORDS != 0 {
         println!();
     }
+}
+
+fn imprimir_versao(programa: &str) {
+    println!("{} {}", programa, env!("CARGO_PKG_VERSION"));
 }
 
 /// Converte `origem` para minúsculas escrevendo diretamente em `destino`
@@ -262,18 +267,20 @@ fn detectar_formato(caminho: &Path) -> FormatoArquivo {
 fn imprimir_ajuda(programa: &str, bloqueadas: &HashSet<&str>) {
     println!(
         "Uso: {0} -f <arquivo.(txt|pdf|odt|docx)> [-v]
-     {0} -h
+     {0} -h | --version
 
 Contador de frequência de palavras (ignora pronomes, artigos e outras palavras com menos de 3 letras).
 
 Opções:
-  -f <arquivo>   Caminho do arquivo de entrada a ser processado
-  -v, --verbose  Exibe informações detalhadas do processamento em stderr
-  -h, --help     Exibe esta mensagem de ajuda, a lista de stop words e sai
+  -f <arquivo>    Caminho do arquivo de entrada a ser processado
+  -v, --verbose   Exibe informações detalhadas do processamento em stderr
+  --version, -V   Exibe a versão do programa e sai
+  -h, --help      Exibe esta mensagem de ajuda, a lista de stop words e sai
 
 Exemplos:
   {0} -f arquivo.txt
   {0} -f relatorio.pdf -v
+  {0} --version
   {0} -h
 
 Reportar erros para <douglas@sti.ufpb.br>.
@@ -295,12 +302,16 @@ where
         arquivo: None,
         verbose: false,
         ajuda: false,
+        versao: false,
     };
 
     while let Some(arg) = iter.next() {
         match arg.as_str() {
             "-h" | "--help" => {
                 opcoes.ajuda = true;
+            }
+            "--version" | "-V" => {
+                opcoes.versao = true;
             }
             "-v" | "--verbose" => {
                 opcoes.verbose = true;
@@ -349,6 +360,11 @@ fn main() {
         eprintln!("Erro nos parâmetros: {}", err);
         process::exit(1);
     });
+
+    if opcoes.versao {
+        imprimir_versao(&programa);
+        return;
+    }
 
     let bloqueadas = stop_words();
 
