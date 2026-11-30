@@ -3,10 +3,36 @@
 set -euo pipefail
 
 BIN_NAME="wordcounter"
-OUT_DIR="dist"
+OUT_DIR=""
 WIN=false
 TARGET_WINDOWS="x86_64-pc-windows-gnu"
 TARGET_LINUX="x86_64-unknown-linux-gnu"
+
+function verifica_pkg() {
+  CMD="$1"
+  PKG="${2:-$1}"
+  echo "Verificando se o comando '$CMD' está instalado..."
+  if ! command -v "$1" >/dev/null 2>&1; then
+    echo "Erro: '$1' não encontrado no PATH. 
+Execute o seguinte comando para instalar:
+  sudo apt-get install $PKG" >&2
+    exit 1
+  fi
+}
+
+verifica_target() {
+  TARGET="$1"
+
+  # Adiciona os targets necessários
+  #[ -z "$(rustup target list | grep x86_64-unknown-linux-gnu)" ] && rustup target add x86_64-unknown-linux-gnu
+  #[ -z "$(rustup target list | grep x86_64-pc-windows-gnu)" ] && rustup target add x86_64-pc-windows-gnu  
+
+  if ! rustup target list | grep -q "$TARGET"; then
+    echo "Erro: Target '$TARGET' não encontrado. Execute o seguinte comando para adicionar:
+  rustup target add $TARGET" >&2
+    exit 1
+  fi
+}
 
 function print_usage() {
   echo "Compila o projeto. Uso:"
@@ -20,35 +46,28 @@ function print_usage() {
 }
 
 function compila() {
-  echo "Compilando o projeto..."
-  if ! command -v cargo >/dev/null 2>&1; then
-    echo "Erro: 'cargo' não encontrado no PATH." >&2
-    exit 1
-  fi
+  [ "$WIN" = true ] && SO="Windows" || SO="Linux"
+  echo "Compilando o projeto para ${SO}..."
+  verifica_pkg "cargo"
+  verifica_pkg "rustup"
+  #verifica_pkg "mingw-w64"
 
-  if ! command -v rustup >/dev/null 2>&1; then
-    echo "Erro: 'rustup' não encontrado no PATH." >&2
-    exit 1
-  fi
-
-  echo "Instalando dependências necessárias..."
-  sudo apt-get install -y rustup mingw-w64
   rustup update
   rustup default stable
 
-  # Adiciona os targets necessários
-  [ -z "$(rustup target list | grep x86_64-unknown-linux-gnu)" ] && rustup target add x86_64-unknown-linux-gnu
-  [ -z "$(rustup target list | grep x86_64-pc-windows-gnu)" ] && rustup target add x86_64-pc-windows-gnu  
-
   if [ "$WIN" = true ] ; then
+    echo "Definindo target para Windows..."
     # compila para windows
     TARGET="$TARGET_WINDOWS"
-    OUT_DIR="${OUT_DIR}/windows"
+    verifica_target "$TARGET"
+    OUT_DIR="dist/windows"
     BIN_NAME="${BIN_NAME}.exe"
   else
+    echo "Definindo target para Linux..."
     #x86_64-unknown-linux-gnu
     TARGET="$TARGET_LINUX"
-    OUT_DIR="${OUT_DIR}/linux"
+    verifica_target "$TARGET"
+    OUT_DIR="dist/linux"
   fi
 
   mkdir -p "${OUT_DIR}"
@@ -58,18 +77,22 @@ function compila() {
   echo "Binário gerado em: ${OUT_DIR}/${BIN_NAME}"
 }
 
-if [ "$OPTIND" -eq 1 ]; then
+if [ "$OPTIND" -eq 0 ]; then
+  echo "Nenhuma opção fornecida. Compilando para Linux por padrão..."
   WIN=false
   compila
+  exit 0
 fi
 
 while getopts ':lwh' flag; do
   case "${flag}" in
     l) WIN=false
-      compila ;;
+      compila
+      exit 0 ;;
     w) 
       WIN=true
-      compila ;;
+      compila
+      exit 0 ;;
     h)
       print_usage
       exit 0 ;;
