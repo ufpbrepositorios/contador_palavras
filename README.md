@@ -12,20 +12,34 @@ rustup default stable
 ---
 Na compilação, o build.sh verifica as depenências e instala se necessário.
 
-- Compilando no linux
-./build.sh -[l|w]
+./build.sh [-b] [-h]
 ```bash
-./build.sh -l 
+./build.sh -b 
 ```
 
 ## Exemplo
 ---
 
+Levantando o serviço:
 ```bash
+export WORDCOUNTER_PORT="8000"
+
+cargo run 
+```
+ou
+```
+dist/linux/wordcounter
+```
+
+Testando:
+```
 cat << 'EOF' > "arquivo.txt"
 joao joao jose maria maria maria maria antonio
 EOF
-wordcounter arquivo.txt
+
+curl -X POST http://localhost:8000/relatorio \
+  -F "arquivo=@arquivo.txt"
+
 ```
 Resultado
 ```bash

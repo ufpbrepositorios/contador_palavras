@@ -1,10 +1,12 @@
 [package]
 name = "wordcounter"
-version = "0.1.4"
+version = "0.2.0"
 edition = "2024"
 
 [dependencies]
 regex = "1"
 pdf-extract = "0.7"
 zip = "2"
-quick-xml = "0.36"
+quick-xml = "0.37"
+axum = { version = "0.8", features = ["multipart"] }
+tokio = { version = "1", features = ["full"] }
