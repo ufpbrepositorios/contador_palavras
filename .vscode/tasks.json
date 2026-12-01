@@ -6,7 +6,7 @@
 			"label": "build-linux",
 			"command": "./build.sh",
 			"args": [
-				"-l"
+				"-b"
 			],
 			"group": {
 				"kind": "build",
