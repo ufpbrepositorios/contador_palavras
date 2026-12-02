@@ -16,7 +16,6 @@ use std::path::{Path, PathBuf};
 use zip::ZipArchive;
 use tower_http::limit::RequestBodyLimitLayer;
 
-//const TAMANHO_BUFFER: usize = 64 * 1024;
 const TAMANHO_BUFFER: usize = 100 * 1024 * 1024; //100Mb
 const TOP_RANKING: usize = 30;
 
@@ -279,7 +278,6 @@ async fn upload_handler(mut multipart: Multipart) -> impl IntoResponse {
             Err(err) => {
                 return (
                     StatusCode::BAD_REQUEST,
-                    // format!("Erro ao ler upload: {}\n", err),
                     format!("Erro ao ler upload: {err:#}\n"),
                 );
             }
@@ -334,12 +332,10 @@ async fn main() {
     let porta = obter_porta();
     let endereco = format!("0.0.0.0:{}", porta);
 
-    // let app = Router::new().route("/relatorio", post(upload_handler));
-
     let app = Router::new()    
     .route("/relatorio", post(upload_handler))
     .layer(DefaultBodyLimit::disable())
-    .layer(RequestBodyLimitLayer::new(TAMANHO_BUFFER)); // 100 MB
+    .layer(RequestBodyLimitLayer::new(TAMANHO_BUFFER));
     
     let listener = tokio::net::TcpListener::bind(endereco)
         .await
