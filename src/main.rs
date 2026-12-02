@@ -15,7 +15,8 @@ use std::io::{self, BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use zip::ZipArchive;
 
-const TAMANHO_BUFFER: usize = 64 * 1024;
+//const TAMANHO_BUFFER: usize = 64 * 1024;
+const TAMANHO_BUFFER: usize = 100 * 1024 * 1024; //100Mb
 const TOP_RANKING: usize = 30;
 
 fn obter_porta() -> u16 {
