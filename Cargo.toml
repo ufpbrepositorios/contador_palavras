@@ -1,6 +1,6 @@
 [package]
 name = "wordcounter"
-version = "0.2.0"
+version = "0.2.3"
 edition = "2024"
 
 [dependencies]
@@ -10,3 +10,4 @@ zip = "2"
 quick-xml = "0.37"
 axum = { version = "0.8", features = ["multipart"] }
 tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["limit"] }
